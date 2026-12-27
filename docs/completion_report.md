@@ -35,7 +35,7 @@ See [results.md](results.md). In short: 206 of 230 faults detected, no false ala
 
 ## 4. Location
 
-`C:\Users\hp\self-healing-data-pipeline`, a local git repository. Nothing has been pushed.
+Repository: <https://github.com/asavirainsights/self-healing-data-pipeline>
 
 ## 5. Commands
 
