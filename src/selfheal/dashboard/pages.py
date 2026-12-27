@@ -32,8 +32,8 @@ def overview() -> None:
     failed = int((incidents["status"] == "FAILED").sum())
     contained = int((incidents["status"] == "CONTAINED").sum())
     mttr = batches.loc[batches["status"] == "RECOVERED", "recovery_ms"].mean()
+    ui.banner(state, note)
     ui.tiles([
-        ("Pipeline health", state, note),
         ("Batches processed", f"{len(batches):,}", f"{int((batches['status'] == 'COMPLETED').sum())} needed no recovery"),
         ("Records ingested", f"{int(batches['received'].sum()):,}", f"{int(batches['loaded'].sum()):,} loaded"),
         ("Incidents detected", f"{len(incidents):,}", f"in {incidents['batch_id'].nunique()} batches"),
@@ -43,20 +43,20 @@ def overview() -> None:
         ("Automatic recovery rate", ui.percent(recovered / len(incidents) if len(incidents) else None), "recovered / all incidents"),
         ("Average recovery time", ui.milliseconds(mttr), "detection to verified output"),
     ])
+    with ui.card("Batch activity", "Where the received rows of the last 40 batches went"):
+        ui.activity(batches.tail(40))
     left, right = st.columns(2)
-    with left:
-        st.subheader("Batches by outcome")
+    with left, ui.card("Batches by outcome"):
         counts = batches["status"].map(ui.status).value_counts().rename_axis("outcome").reset_index(name="batches")
         ui.bars(counts, "outcome", "batches", "batches")
-    with right:
-        st.subheader("Incidents by root cause")
+    with right, ui.card("Incidents by root cause"):
         if incidents.empty:
             st.caption("No incidents so far.")
         else:
             counts = incidents["root_cause"].map(ui.words).value_counts().rename_axis("cause").reset_index(name="incidents")
             ui.bars(counts, "cause", "incidents", "incidents")
-    st.subheader("Latest incidents")
-    _incident_table(incidents.head(8))
+    with ui.card("Latest incidents"):
+        _incident_table(incidents.head(8))
 
 
 def monitoring() -> None:
@@ -68,12 +68,14 @@ def monitoring() -> None:
     if shown.empty:
         st.caption("No batch has the selected status.")
         return
-    st.subheader("Processing time per batch")
-    ui.lines(shown, "sequence", "total_ms", "batch number", "milliseconds")
-    st.subheader("Records received and loaded")
-    long = shown.melt("sequence", ["received", "loaded"], "kind", "records")
-    long["kind"] = long["kind"].str.capitalize()
-    ui.lines(long, "sequence", "records", "batch number", "records", "kind", ["Received", "Loaded"])
+    left, right = st.columns(2)
+    with left, ui.card("Processing time per batch"):
+        ui.lines(shown, "sequence", "total_ms", "batch number", "milliseconds")
+    with right, ui.card("Records received and loaded"):
+        long = shown.melt("sequence", ["received", "loaded"], "kind", "records")
+        long["kind"] = long["kind"].str.capitalize()
+        ui.lines(long, "sequence", "records", "batch number", "records", "kind", ["Received", "Loaded"],
+                 colours=(ui.NEUTRAL, ui.BLUE))
     st.subheader("Batch history")
     view = shown.iloc[::-1].assign(
         status=lambda f: f["status"].map(ui.status),
@@ -89,7 +91,7 @@ def monitoring() -> None:
     if checks.empty:
         st.caption("No checks: nothing from this batch was staged.")
     else:
-        checks["passed"] = checks["passed"].map({1: "✅ Passed", 0: "❌ Failed"})
+        checks["passed"] = checks["passed"].map(lambda v: ui.check(bool(v)))
         checks["check_name"] = checks["check_name"].map(ui.words)
         ui.table(checks.rename(columns={"check_name": "Check", "passed": "Result", "expected": "Expected", "actual": "Actual"}))
 
@@ -116,11 +118,9 @@ def quality() -> None:
         column = st.selectbox("Missing values in", names, index=names.index("missing:customer_segment") if "missing:customer_segment" in names else 0,
                               format_func=lambda c: c.split(":", 1)[1])
         left, right = st.columns(2)
-        with left:
-            st.markdown("**Share of missing values**")
+        with left, ui.card("Share of missing values"):
             ui.lines(profiles.rename(columns={column: "share"}), "sequence", "share", "batch number", "missing", fmt=".1%")
-        with right:
-            st.markdown("**Share of exact duplicates**")
+        with right, ui.card("Share of exact duplicates"):
             ui.lines(profiles, "sequence", "duplicates", "batch number", "duplicates", fmt=".1%")
     st.subheader("Schema changes")
     if schema.empty:
@@ -224,13 +224,11 @@ def recovery() -> None:
     if recovered.empty:
         return
     left, right = st.columns(2)
-    with left:
-        st.subheader("Recovery time distribution")
-        ui.show(alt.Chart(recovered).mark_bar(color=ui.GREEN, cornerRadiusEnd=4, binSpacing=2).encode(
-            x=alt.X("recovery_ms:Q", bin=alt.Bin(maxbins=20), title="milliseconds"), y=alt.Y("count():Q", title="batches", axis=alt.Axis(tickMinStep=1)),
+    with left, ui.card("Recovery time distribution"):
+        ui.show(alt.Chart(recovered).mark_bar(color=ui.BLUE, cornerRadiusEnd=4, binSpacing=2).encode(
+            x=alt.X("recovery_ms:Q", bin=alt.Bin(maxbins=20), title="milliseconds"), y=alt.Y("count():Q", title="batches", axis=alt.Axis(grid=False, labelExpr="datum.value % 1 ? '' : format(datum.value, ',d')")),
             tooltip=[alt.Tooltip("recovery_ms:Q", bin=alt.Bin(maxbins=20), title="Milliseconds"), alt.Tooltip("count():Q", title="Batches")]))
-    with right:
-        st.subheader("Where the rows went")
+    with right, ui.card("Where the rows went"):
         totals = pd.DataFrame({"destination": ["Loaded", "Quarantined", "Duplicates removed"],
                                "rows": [int(recovered[c].sum()) for c in ("loaded", "quarantined", "duplicates_removed")]})
         ui.bars(totals, "destination", "rows", "rows")
@@ -267,7 +265,7 @@ def experiments() -> None:
     ui.show(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
         x=alt.X("mode:N", sort=list(labels.values()), title=None, axis=alt.Axis(labelAngle=0)), xOffset=alt.XOffset("kind:N", sort=order),
         y=alt.Y("share:Q", title="share of original rows", axis=alt.Axis(format=".0%")),
-        color=alt.Color("kind:N", sort=order, scale=alt.Scale(domain=order, range=[ui.BLUE, ui.ORANGE, ui.AQUA])),
+        color=alt.Color("kind:N", sort=order, scale=alt.Scale(domain=order, range=[ui.BLUE, ui.ORANGE, ui.NEUTRAL])),
         tooltip=["mode:N", "kind:N", alt.Tooltip("rows:Q", format=","), alt.Tooltip("share:Q", format=".1%")]), 300)
     st.caption("Same files in all three modes. “Wrong” includes surplus copies and rows that never existed, so shares can add up to more than 100%.")
     outcomes = pd.DataFrame(summary["outcomes_by_mode"]).rename(columns=labels)
@@ -356,9 +354,9 @@ def _simulation_result(key: str, outcome, separate: bool) -> None:
         st.caption("No incident was raised.")
     st.markdown("**3. Verification**")
     if result.checks:
-        ui.table(pd.DataFrame([{"Check": ui.words(c.name), "Result": "✅ Passed" if c.passed else "❌ Failed",
+        ui.table(pd.DataFrame([{"Check": ui.words(c.name), "Result": ui.check(c.passed),
                                 "Expected": str(c.expected), "Actual": str(c.actual)} for c in result.checks]))
     else:
         st.caption("Nothing was loaded, so there is no output to verify.")
-    st.markdown(f"**4. Compared with expectations:** diagnosis {'✅ matches' if outcome.detection_match else '❌ differs'}, "
-                f"outcome {'✅ matches' if outcome.recovery_match else '❌ differs'}.")
+    st.markdown(f"**4. Compared with expectations:** diagnosis {ui.check(outcome.detection_match, 'matches', 'differs')}, "
+                f"outcome {ui.check(outcome.recovery_match, 'matches', 'differs')}.")
