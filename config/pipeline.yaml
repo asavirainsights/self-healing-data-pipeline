@@ -1,0 +1,36 @@
+# Runtime behaviour of the pipeline.
+storage:
+  chunk_size: 2000            # rows written per staging transaction
+  sqlite_busy_timeout_ms: 2000
+
+ingestion:
+  max_file_mb: 200            # refuse files that could exhaust an 8 GB laptop
+
+processing:
+  max_retries: 3              # retries after the first attempt
+  backoff_base_seconds: 0.05  # delay = base * 2^(retry-1)
+  backoff_max_seconds: 1.0
+
+schema:
+  type_change_ratio: 0.5      # share of non-null values failing the type => schema change
+  rename_similarity: 0.6      # minimum similarity for a rename candidate
+
+# Statistical anomaly detection against a moving window of accepted batches.
+anomaly:
+  window: 20
+  min_history: 5              # below this, statistical checks are skipped
+  z_threshold: 3.0
+  volume_std_floor: 0.05      # relative floor on the standard deviation
+  missing_std_floor: 0.01     # absolute floor
+  missing_min_delta: 0.03     # absolute increase required as well as z
+  duplicate_std_floor: 0.005
+  duplicate_min_delta: 0.01
+  median_std_floor: 0.03      # relative floor
+  iqr_std_floor: 0.05         # relative floor
+  outlier_iqr_multiplier: 3.0
+  outlier_min_delta: 0.02
+  category_tvd_threshold: 0.10
+
+recovery:
+  max_passes: 3                     # repair / re-inspect rounds per batch
+  max_total_quarantine_ratio: 0.30  # hold the batch if more rows than this would be set aside

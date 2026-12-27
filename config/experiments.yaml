@@ -1,0 +1,16 @@
+# Benchmark configuration. Seeds 5 (tests) and 999 (development) are excluded
+# from evaluation because the code was debugged while looking at them.
+full:
+  seeds: [101, 102, 103, 104, 105]
+  batch_size: 3000
+  warm_up_batches: 8
+  a: {batch_size: 5000, batches: 10, repeats: 3}
+  d: {sizes: [5000, 10000, 25000, 50000, 100000], batch_size: 5000, fault_every: 5, repeats: 3}
+  e: {retry_limits: [0, 1, 2, 3, 5], retry_trials: 30, failure_probability: 0.5, retry_batch_size: 2500}
+quick:
+  seeds: [101]
+  batch_size: 2500
+  warm_up_batches: 6
+  a: {batch_size: 2000, batches: 3, repeats: 1}
+  d: {sizes: [5000, 10000], batch_size: 5000, fault_every: 5, repeats: 1}
+  e: {retry_limits: [0, 3], retry_trials: 4, failure_probability: 0.5, retry_batch_size: 2500}

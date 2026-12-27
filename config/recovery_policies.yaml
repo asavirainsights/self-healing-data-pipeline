@@ -1,0 +1,33 @@
+# Which strategy handles which root cause, and when it is safe to use.
+#
+# recovery_class
+#   automatic     safe without domain knowledge
+#   configurable  safe only because the contract or this file says how
+#   manual        never repaired automatically; the batch is kept out of the output
+# max_affected_ratio    above this share of rows the problem is systemic, so hold the batch
+# max_quarantine_ratio  limit on the rows a conversion strategy may set aside
+# min_confidence        below this evidence score, hold the batch
+# releasable            an operator may approve the batch with `selfheal release`
+policies:
+  unreadable_input:            {recovery_class: manual, strategy: reject_input}
+  renamed_column:              {recovery_class: configurable, strategy: rename_column, min_confidence: 0.8}
+  missing_required_column:     {recovery_class: manual, strategy: hold_batch}
+  missing_optional_column:     {recovery_class: automatic, strategy: add_null_column}
+  unexpected_column:           {recovery_class: automatic, strategy: ignore_extra_column}
+  invalid_date_format:         {recovery_class: configurable, strategy: normalise_values, max_quarantine_ratio: 0.20}
+  unexpected_data_type:        {recovery_class: configurable, strategy: normalise_values, max_quarantine_ratio: 0.20}
+  numeric_distribution_shift:  {recovery_class: manual, strategy: hold_batch, releasable: true}
+  invalid_numeric_values:      {recovery_class: automatic, strategy: quarantine_records, max_affected_ratio: 0.20}
+  missing_required_values:     {recovery_class: automatic, strategy: quarantine_records, max_affected_ratio: 0.20}
+  missing_optional_values:     {recovery_class: configurable, strategy: impute_placeholder, max_affected_ratio: 0.50}
+  unexpected_category:         {recovery_class: configurable, strategy: normalise_values, max_quarantine_ratio: 0.20}
+  conflicting_duplicates:      {recovery_class: automatic, strategy: quarantine_records, max_affected_ratio: 0.10}
+  duplicate_records:           {recovery_class: automatic, strategy: deduplicate, max_affected_ratio: 0.60}
+  corrupted_records:           {recovery_class: automatic, strategy: quarantine_records, max_affected_ratio: 0.20}
+  volume_drop:                 {recovery_class: manual, strategy: hold_batch, releasable: true}
+  volume_spike:                {recovery_class: manual, strategy: hold_batch, releasable: true}
+  category_mix_shift:          {recovery_class: manual, strategy: hold_batch, releasable: true}
+  storage_failure:             {recovery_class: automatic, strategy: rollback_and_retry}
+  transient_processing_failure: {recovery_class: automatic, strategy: rollback_and_retry}
+  processing_defect:           {recovery_class: manual, strategy: rollback_only}
+  unclassified:                {recovery_class: manual, strategy: hold_batch}
