@@ -75,7 +75,7 @@ def monitoring() -> None:
         long = shown.melt("sequence", ["received", "loaded"], "kind", "records")
         long["kind"] = long["kind"].str.capitalize()
         ui.lines(long, "sequence", "records", "batch number", "records", "kind", ["Received", "Loaded"],
-                 colours=(ui.NEUTRAL, ui.BLUE))
+                 colours=(ui.NEUTRAL, ui.ACCENT))
     st.subheader("Batch history")
     view = shown.iloc[::-1].assign(
         status=lambda f: f["status"].map(ui.status),
@@ -225,7 +225,7 @@ def recovery() -> None:
         return
     left, right = st.columns(2)
     with left, ui.card("Recovery time distribution"):
-        ui.show(alt.Chart(recovered).mark_bar(color=ui.BLUE, cornerRadiusEnd=4, binSpacing=2).encode(
+        ui.show(alt.Chart(recovered).mark_bar(color=ui.ACCENT, cornerRadiusEnd=4, binSpacing=2).encode(
             x=alt.X("recovery_ms:Q", bin=alt.Bin(maxbins=20), title="milliseconds"), y=alt.Y("count():Q", title="batches", axis=alt.Axis(grid=False, labelExpr="datum.value % 1 ? '' : format(datum.value, ',d')")),
             tooltip=[alt.Tooltip("recovery_ms:Q", bin=alt.Bin(maxbins=20), title="Milliseconds"), alt.Tooltip("count():Q", title="Batches")]))
     with right, ui.card("Where the rows went"):
@@ -265,7 +265,7 @@ def experiments() -> None:
     ui.show(alt.Chart(frame).mark_bar(cornerRadiusEnd=4).encode(
         x=alt.X("mode:N", sort=list(labels.values()), title=None, axis=alt.Axis(labelAngle=0)), xOffset=alt.XOffset("kind:N", sort=order),
         y=alt.Y("share:Q", title="share of original rows", axis=alt.Axis(format=".0%")),
-        color=alt.Color("kind:N", sort=order, scale=alt.Scale(domain=order, range=[ui.BLUE, ui.ORANGE, ui.NEUTRAL])),
+        color=alt.Color("kind:N", sort=order, scale=alt.Scale(domain=order, range=[ui.ACCENT, ui.ORANGE, ui.NEUTRAL])),
         tooltip=["mode:N", "kind:N", alt.Tooltip("rows:Q", format=","), alt.Tooltip("share:Q", format=".1%")]), 300)
     st.caption("Same files in all three modes. “Wrong” includes surplus copies and rows that never existed, so shares can add up to more than 100%.")
     outcomes = pd.DataFrame(summary["outcomes_by_mode"]).rename(columns=labels)

@@ -10,14 +10,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-BLUE, ORANGE, AQUA = "#338ced", "#e76624", "#00a888"     # dark steps of a colour-blind-safe palette
+ACCENT, ORANGE, AQUA = "#8b6cf0", "#e76624", "#00a888"     # passed colour-blind and contrast checks on CARD
 NEUTRAL = "#6e7681"
 CARD, LINE, INK, MUTED = "#161b22", "#2b323c", "#e6edf3", "#9aa4b0"
 GOOD, WARNING, CRITICAL = "#3fb950", "#fbb315", "#f47174"
 
 # Symbol and colour per state. The symbol and the word carry the meaning without the colour.
 STATUS_STYLE = {
-    "COMPLETED": ("✓", GOOD), "RECOVERED": ("↻", BLUE), "HELD": ("‖", WARNING), "CONTAINED": ("‖", WARNING),
+    "COMPLETED": ("✓", GOOD), "RECOVERED": ("↻", ACCENT), "HELD": ("‖", WARNING), "CONTAINED": ("‖", WARNING),
     "REJECTED": ("✕", CRITICAL), "BLOCKED": ("✕", CRITICAL), "FAILED": ("✕", CRITICAL), "INTERRUPTED": ("✕", CRITICAL),
     "PROCESSING": ("…", MUTED), "DETECTED": ("…", MUTED), "RESOLVED_MANUALLY": ("✓", GOOD),
 }
@@ -75,7 +75,7 @@ def check(passed: bool, yes: str = "Passed", no: str = "Failed") -> str:
 
 def _state_colour(text: object) -> str:
     """CSS for a table cell that starts with one of the state symbols."""
-    colour = {"✓": GOOD, "↻": BLUE, "‖": WARNING, "✕": CRITICAL}.get(str(text)[:1])
+    colour = {"✓": GOOD, "↻": ACCENT, "‖": WARNING, "✕": CRITICAL}.get(str(text)[:1])
     return f"color: {colour}" if colour else ""
 
 
@@ -102,7 +102,7 @@ def show(chart: alt.Chart, height: int = 260) -> None:
     st.altair_chart(_style(chart, height), use_container_width=True, theme=None)
 
 
-def bars(frame: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",.0f", colour: str = BLUE) -> None:
+def bars(frame: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",.0f", colour: str = ACCENT) -> None:
     """Horizontal bars with a value at each end."""
     base = alt.Chart(frame).encode(
         y=alt.Y(f"{label}:N", sort="-x", title=None),
@@ -114,7 +114,7 @@ def bars(frame: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",.
 
 def lines(frame: pd.DataFrame, x: str, y: str, x_title: str, y_title: str, series: str | None = None,
           order: list[str] | None = None, fmt: str = ",.0f", height: int = 260,
-          colours: tuple[str, ...] = (BLUE, ORANGE, AQUA)) -> None:
+          colours: tuple[str, ...] = (ACCENT, ORANGE, AQUA)) -> None:
     """Line chart with point markers and tooltips."""
     enc = {"x": alt.X(f"{x}:Q", title=x_title, axis=alt.Axis(tickMinStep=1, grid=False, format=",d")),
            "y": alt.Y(f"{y}:Q", title=y_title, axis=alt.Axis(format=fmt), scale=alt.Scale(zero=True)),
@@ -124,7 +124,7 @@ def lines(frame: pd.DataFrame, x: str, y: str, x_title: str, y_title: str, serie
         enc["tooltip"].insert(0, alt.Tooltip(f"{series}:N", title="Series"))
         chart = alt.Chart(frame).mark_line(strokeWidth=2, point=alt.OverlayMarkDef(size=64)).encode(**enc)
     else:
-        chart = alt.Chart(frame).mark_line(strokeWidth=2, color=BLUE, point=alt.OverlayMarkDef(size=64, color=BLUE)).encode(**enc)
+        chart = alt.Chart(frame).mark_line(strokeWidth=2, color=ACCENT, point=alt.OverlayMarkDef(size=64, color=ACCENT)).encode(**enc)
     show(chart, height)
 
 
@@ -138,7 +138,7 @@ def table(frame: pd.DataFrame, **config: object) -> None:
 
 def activity(frame: pd.DataFrame) -> None:
     """Stacked bars: where the received rows of each batch went."""
-    parts = {"Loaded": BLUE, "Quarantined": ORANGE, "Duplicates removed": AQUA, "Not loaded": NEUTRAL}
+    parts = {"Loaded": ACCENT, "Quarantined": ORANGE, "Duplicates removed": AQUA, "Not loaded": NEUTRAL}
     wide = pd.DataFrame({
         "batch": frame["sequence"], "file": frame["source_name"], "Loaded": frame["loaded"],
         "Quarantined": frame["quarantined"], "Duplicates removed": frame["duplicates_removed"]})
