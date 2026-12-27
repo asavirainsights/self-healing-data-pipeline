@@ -24,6 +24,7 @@ All ten phases are complete.
 - 232 automated tests: 232 passed, 0 failed, 0 skipped.
 - The demo ran through `demo.cmd`; every scene ended as expected.
 - All dashboard pages were opened in a browser, and a simulation was run from the page.
+- A fresh clone was installed with `setup.cmd`; its demo and all 232 tests passed there too.
 - The published summary is recomputed from the raw rows by a test.
 
 Problems found by testing and fixed: missing values hidden inside a renamed column, valid rows quarantined with invalid duplicates, synonyms mistaken for a category shift, and a `pyarrow` version incompatible with NumPy 1.26.
@@ -48,7 +49,7 @@ See [results.md](results.md). In short: 206 of 230 faults detected, no false ala
 
 ## 6. Remaining limitations
 
-Synthetic data and self-written faults, small shifts missed, plausible wrong values undetectable, single writer. No scheduler. Installation from scratch on another computer was not tested. Full list: [limitations.md](limitations.md).
+Synthetic data and self-written faults, small shifts missed, plausible wrong values undetectable, single writer. No scheduler. Installation was tested from a fresh clone on this laptop, not on another computer. Full list: [limitations.md](limitations.md).
 
 ## 7. Strongest verified numbers
 
