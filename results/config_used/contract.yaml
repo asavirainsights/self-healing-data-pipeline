@@ -1,0 +1,53 @@
+# Data contract: the baseline schema and the validation rules, per column.
+# Validation rules are derived from these attributes by the rule registry.
+dataset: retail_transactions
+version: 1
+primary_key: transaction_id
+null_tokens: ["", "NULL", "null", "NA", "N/A", "None", "nan", "NaN"]
+
+columns:
+  transaction_id:
+    type: string
+    required: true
+    pattern: '^T\d{10,16}$'
+  customer_id:
+    type: string
+    required: true
+    pattern: '^C\d{6}$'
+    aliases: [cust_id, client_id]
+  transaction_date:
+    type: date
+    required: true
+    min: "2020-01-01"
+    max: "2035-12-31"
+    # Only unambiguous alternatives. DD/MM vs MM/DD is deliberately absent.
+    accepted_formats: ["%Y/%m/%d", "%d %b %Y"]
+  amount:
+    type: float
+    required: true
+    min: 0.01
+    max: 10000
+    aliases: [txn_amount]
+  quantity:
+    type: integer
+    required: true
+    min: 1
+    max: 100
+  payment_method:
+    type: string
+    required: true
+    allowed: [card, cash, bank_transfer, mobile_wallet]
+    synonyms: {credit_card: card, debit_card: card, wallet: mobile_wallet}
+  store_region:
+    type: string
+    required: true
+    allowed: [north, south, east, west]
+  customer_segment:
+    type: string
+    required: false
+    allowed: [consumer, business, student, unknown]
+    impute: unknown
+
+# Cross-field rules, evaluated by the same registry.
+extra_rules:
+  - {rule: product_max, columns: [amount, quantity], max: 500000}

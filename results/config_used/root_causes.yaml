@@ -1,0 +1,176 @@
+# Knowledge base for root-cause classification.
+#
+# anchors      at least one of these signals must be present
+# supports     corroborating signals, with weights (anchors weigh 3)
+# alternatives groups of supports of which only one can occur at a time
+# explains     symptoms this cause accounts for; they do not raise their own incident
+# scope        "column": supports and explanations must share a column
+#              "batch":  they may come from anywhere in the batch
+#
+# Causes are considered in the order listed: structural causes first, because
+# they produce row-level side effects that would otherwise be misread as causes.
+causes:
+  - id: unreadable_input
+    category: corrupted_input
+    severity: CRITICAL
+    scope: batch
+    anchors: [ingest.unreadable]
+    action: Reject the file and request a new delivery
+
+  - id: renamed_column
+    category: schema_mismatch
+    severity: HIGH
+    scope: column
+    anchors: [schema.rename_candidate]
+    supports: {schema.missing_required: 1, schema.missing_optional: 1, schema.column_added: 1}
+    alternatives: [[schema.missing_required, schema.missing_optional]]
+    explains: [schema.missing_required, schema.missing_optional, schema.column_added,
+               quality.null_required, anomaly.missing_required_rate, anomaly.missing_optional_rate]
+    action: Map the new name to the contract column if the alias is approved
+
+  - id: missing_required_column
+    category: missing_column
+    severity: CRITICAL
+    scope: column
+    anchors: [schema.missing_required]
+    supports: {quality.null_required: 1}
+    explains: [quality.null_required, anomaly.missing_required_rate]
+    action: Hold the batch and ask the producer to restore the column
+
+  - id: missing_optional_column
+    category: missing_column
+    severity: MEDIUM
+    scope: column
+    anchors: [schema.missing_optional]
+    explains: [anomaly.missing_optional_rate]
+    action: Load with nulls in the optional column
+
+  - id: unexpected_column
+    category: schema_mismatch
+    severity: LOW
+    scope: column
+    anchors: [schema.column_added]
+    action: Ignore the extra column in the output and keep it in the raw file
+
+  - id: invalid_date_format
+    category: unexpected_data_type
+    severity: MEDIUM
+    scope: column
+    anchors: [quality.date_invalid]
+    explains: [schema.date_format_changed]
+    action: Convert unambiguous formats and quarantine the rest
+
+  - id: unexpected_data_type
+    category: unexpected_data_type
+    severity: HIGH
+    scope: column
+    anchors: [schema.type_changed, quality.type_invalid]
+    # Unparseable values also distort the statistics of the values that remain.
+    # The batch is inspected again after conversion, so a real shift still surfaces.
+    explains: [schema.type_changed, quality.type_invalid, anomaly.numeric_shift, anomaly.outlier_share]
+    action: Convert values that parse without loss and quarantine the rest
+
+  - id: numeric_distribution_shift
+    category: invalid_numerical_values
+    severity: HIGH
+    scope: column
+    anchors: [anomaly.numeric_shift, anomaly.outlier_share]
+    explains: [anomaly.numeric_shift, anomaly.outlier_share, quality.range]
+    action: Hold the batch and check units or scale with the producer
+
+  - id: invalid_numeric_values
+    category: invalid_numerical_values
+    severity: MEDIUM
+    scope: column
+    anchors: [quality.range]
+    action: Quarantine rows outside the permitted range
+
+  - id: missing_required_values
+    category: missing_values
+    severity: HIGH
+    scope: column
+    anchors: [quality.null_required]
+    supports: {anomaly.missing_required_rate: 1}
+    explains: [anomaly.missing_required_rate]
+    action: Quarantine rows without the required value
+
+  - id: missing_optional_values
+    category: missing_values
+    severity: LOW
+    scope: column
+    anchors: [anomaly.missing_optional_rate]
+    action: Impute the configured placeholder
+
+  - id: unexpected_category
+    category: invalid_categorical_values
+    severity: MEDIUM
+    scope: column
+    anchors: [quality.category]
+    explains: [anomaly.category_shift]   # same reasoning as for unexpected_data_type
+    action: Map known synonyms and quarantine the rest
+
+  - id: conflicting_duplicates
+    category: duplicate_records
+    severity: HIGH
+    scope: batch
+    anchors: [quality.duplicate_conflict]
+    action: Quarantine every version of the conflicting keys
+
+  - id: duplicate_records
+    category: duplicate_records
+    severity: MEDIUM
+    scope: batch
+    anchors: [quality.duplicate_exact, quality.duplicate_replayed]
+    supports: {anomaly.duplicate_rate: 1}
+    explains: [quality.duplicate_exact, quality.duplicate_replayed, anomaly.duplicate_rate,
+               anomaly.volume_from_duplicates]
+    action: Remove exact copies and keep the first occurrence
+
+  - id: corrupted_records
+    category: corrupted_input
+    severity: MEDIUM
+    scope: batch
+    anchors: [ingest.corrupt_rows]
+    action: Quarantine unparseable rows
+
+  - id: volume_drop
+    category: abnormal_record_volume
+    severity: HIGH
+    scope: batch
+    anchors: [anomaly.volume_low]
+    action: Hold the batch until the producer confirms it is complete
+
+  - id: volume_spike
+    category: abnormal_record_volume
+    severity: HIGH
+    scope: batch
+    anchors: [anomaly.volume_high]
+    action: Hold the batch until the producer confirms the extra records
+
+  - id: category_mix_shift
+    category: abnormal_distribution
+    severity: MEDIUM
+    scope: column
+    anchors: [anomaly.category_shift]
+    action: Hold the batch and confirm the change in mix
+
+  - id: storage_failure
+    category: storage_issue
+    severity: HIGH
+    scope: batch
+    anchors: [processing.storage_error]
+    action: Roll back partial output and retry
+
+  - id: transient_processing_failure
+    category: processing_failure
+    severity: MEDIUM
+    scope: batch
+    anchors: [processing.transient_error]
+    action: Roll back partial output and retry with backoff
+
+  - id: processing_defect
+    category: processing_failure
+    severity: CRITICAL
+    scope: batch
+    anchors: [processing.error]
+    action: Roll back partial output and escalate; retrying will not help

@@ -9,7 +9,7 @@ import pandas as pd
 
 
 def ratio(part: float, whole: float) -> float | None:
-    return round(part / whole, 4) if whole else None
+    return round(part / whole, 6) if whole else None
 
 
 def wilson(successes: int, trials: int, z: float = 1.96) -> list[float] | None:

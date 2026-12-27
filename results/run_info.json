@@ -1,0 +1,61 @@
+{
+  "profile": "full",
+  "parameters": {
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "batch_size": 3000,
+    "warm_up_batches": 8,
+    "a": {
+      "batch_size": 5000,
+      "batches": 10,
+      "repeats": 3
+    },
+    "d": {
+      "sizes": [
+        5000,
+        10000,
+        25000,
+        50000,
+        100000
+      ],
+      "batch_size": 5000,
+      "fault_every": 5,
+      "repeats": 3
+    },
+    "e": {
+      "retry_limits": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "retry_trials": 30,
+      "failure_probability": 0.5,
+      "retry_batch_size": 2500
+    }
+  },
+  "environment": {
+    "recorded_at": "2026-12-27T18:35:36.191+00:00",
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "logical_cpus": 4,
+    "ram_gb": 7.9,
+    "ram_available_gb": 1.1,
+    "pandas": "2.2.3",
+    "numpy": "1.26.4",
+    "sqlite": "3.45.1"
+  },
+  "experiment_seconds": {
+    "A": 14.4,
+    "B_C": 464.0,
+    "D": 245.7,
+    "E": 234.3
+  }
+}

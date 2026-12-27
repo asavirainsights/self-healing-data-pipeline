@@ -1,0 +1,1028 @@
+{
+  "a_clean_performance": {
+    "self_healing": {
+      "batches": 30,
+      "records": 151061,
+      "mean_ms_per_batch": 336.4,
+      "std_ms_per_batch": 54.2,
+      "records_per_second": 14968.0,
+      "false_alarms": 0
+    },
+    "unguarded": {
+      "batches": 30,
+      "records": 151061,
+      "mean_ms_per_batch": 63.5,
+      "std_ms_per_batch": 12.1,
+      "records_per_second": 79277.0,
+      "false_alarms": 0
+    }
+  },
+  "detection": {
+    "injected_batches": 230,
+    "clean_batches": 230,
+    "detected": 206,
+    "missed": 24,
+    "false_positives": 0,
+    "true_negatives": 230,
+    "accuracy": 0.947826,
+    "precision": 1.0,
+    "recall": 0.895652,
+    "recall_ci95": [
+      0.8494,
+      0.9289
+    ],
+    "false_positive_rate": 0.0,
+    "f1": 0.944954,
+    "cause_precision": 1.0,
+    "cause_recall": 0.902041,
+    "cause_f1": 0.948498,
+    "exact_diagnosis_rate": 0.895652,
+    "single_cause_detected": 191,
+    "single_cause_accuracy": 1.0,
+    "single_cause_accuracy_largest_symptom": 0.947644
+  },
+  "outcomes_by_mode": {
+    "unguarded": {
+      "injected_batches": 230,
+      "batches_loaded": 160,
+      "batches_loaded_with_wrong_rows": 135,
+      "batches_with_partial_output": 20,
+      "rows_expected": 690122,
+      "rows_correct": 390787,
+      "rows_placeholder": 0,
+      "rows_wrong": 167041,
+      "rows_missing": 180564,
+      "correct_or_marked_ratio": 0.566258,
+      "wrong_share_of_output": 0.299449
+    },
+    "detect_only": {
+      "injected_batches": 230,
+      "batches_loaded": 39,
+      "batches_loaded_with_wrong_rows": 24,
+      "batches_with_partial_output": 0,
+      "rows_expected": 690122,
+      "rows_correct": 100018,
+      "rows_placeholder": 0,
+      "rows_wrong": 16920,
+      "rows_missing": 574666,
+      "correct_or_marked_ratio": 0.144928,
+      "wrong_share_of_output": 0.144692
+    },
+    "self_healing": {
+      "injected_batches": 230,
+      "batches_loaded": 149,
+      "batches_loaded_with_wrong_rows": 19,
+      "batches_with_partial_output": 0,
+      "rows_expected": 690122,
+      "rows_correct": 422415,
+      "rows_placeholder": 2477,
+      "rows_wrong": 14735,
+      "rows_missing": 251977,
+      "correct_or_marked_ratio": 0.615677,
+      "wrong_share_of_output": 0.033517
+    }
+  },
+  "recovery": {
+    "injected_batches": 230,
+    "batches_recovered": 125,
+    "batches_contained": 76,
+    "batches_failed_safely": 5,
+    "batches_undetected": 24,
+    "automatic_recovery_rate": 0.543478,
+    "automatic_recovery_ci95": [
+      0.4789,
+      0.6066
+    ],
+    "recoverable_batches": 130,
+    "recoverable_recovered": 125,
+    "recoverable_recovery_rate": 0.961538,
+    "expected_outcome_rate": 0.895652,
+    "incident_recovery_attempts": 145,
+    "incident_recoveries_succeeded": 140,
+    "incident_recoveries_failed": 5,
+    "recovery_success_rate": 0.965517,
+    "retries": 45,
+    "records_recovered": 154891,
+    "records_quarantined": 7259,
+    "duplicates_removed": 9018,
+    "mttr_ms": 235.4,
+    "median_recovery_ms": 190.8,
+    "p95_recovery_ms": 537.2,
+    "mean_detection_ms": 235.0
+  },
+  "integrity": {
+    "recovered_batches": 125,
+    "duplicate_keys_after_recovery": 0,
+    "missing_required_after_recovery": 0,
+    "invalid_values_after_recovery": 0,
+    "wrong_rows_after_recovery": 0,
+    "reconciled_batches": 125,
+    "reconciliation_rate": 1.0,
+    "verification_pass_rate": 1.0,
+    "undetected_batches_loaded": 24,
+    "wrong_rows_in_undetected_batches": 14735
+  },
+  "per_variant": [
+    {
+      "variant": "S01/amount",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S01/customer",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S02/currency",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S02/note",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S03/currency_text_all",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S03/garbage_5pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S03/garbage_60pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S04/exact_0.5pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S04/exact_10pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S04/exact_40pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S05/optional_15pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S05/optional_2pct",
+      "runs": 5,
+      "detected": 0,
+      "diagnosed": 0,
+      "as_expected": 0,
+      "wrong_rows": 298,
+      "expected_status": "RECOVERED",
+      "statuses": "COMPLETED"
+    },
+    {
+      "variant": "S05/required_35pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S05/required_5pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S06/huge_5pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S06/negative_1pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S07/rows_10pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S07/rows_1pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S07/rows_30pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S08/minus_10pct",
+      "runs": 5,
+      "detected": 0,
+      "diagnosed": 0,
+      "as_expected": 0,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "COMPLETED"
+    },
+    {
+      "variant": "S08/minus_25pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S08/minus_70pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S09/plus_10pct",
+      "runs": 5,
+      "detected": 0,
+      "diagnosed": 0,
+      "as_expected": 0,
+      "wrong_rows": 1482,
+      "expected_status": "HELD",
+      "statuses": "COMPLETED"
+    },
+    {
+      "variant": "S09/plus_200pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S09/plus_50pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S10/ambiguous_all",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S10/impossible_3pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S10/slash_format_all",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S11/synonym_20pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S11/unknown_4pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S12/fails_once",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S12/fails_three_times",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S12/never_succeeds",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "FAILED",
+      "statuses": "FAILED"
+    },
+    {
+      "variant": "S13/known_alias",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S13/unknown_name",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S14/cents_as_units",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S14/plus_30pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S14/plus_5pct",
+      "runs": 5,
+      "detected": 1,
+      "diagnosed": 1,
+      "as_expected": 1,
+      "wrong_rows": 12119,
+      "expected_status": "HELD",
+      "statuses": "COMPLETED, HELD"
+    },
+    {
+      "variant": "S15/region_40pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "HELD",
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S15/region_8pct",
+      "runs": 5,
+      "detected": 0,
+      "diagnosed": 0,
+      "as_expected": 0,
+      "wrong_rows": 836,
+      "expected_status": "HELD",
+      "statuses": "COMPLETED"
+    },
+    {
+      "variant": "S16/locked_once",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S17/binary_header",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "REJECTED",
+      "statuses": "REJECTED"
+    },
+    {
+      "variant": "S18/conflict_2pct",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S19/alias_and_missing_values",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S19/corrupt_and_transient",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S19/duplicates_and_bad_dates",
+      "runs": 5,
+      "detected": 5,
+      "diagnosed": 5,
+      "as_expected": 5,
+      "wrong_rows": 0,
+      "expected_status": "RECOVERED",
+      "statuses": "RECOVERED"
+    }
+  ],
+  "recovery_time_by_cause": [
+    {
+      "root_cause": "conflicting_duplicates",
+      "incidents": 5,
+      "mean_ms": 96.7,
+      "median_ms": 91.8
+    },
+    {
+      "root_cause": "corrupted_records",
+      "incidents": 15,
+      "mean_ms": 172.6,
+      "median_ms": 139.7
+    },
+    {
+      "root_cause": "duplicate_records",
+      "incidents": 20,
+      "mean_ms": 189.5,
+      "median_ms": 161.6
+    },
+    {
+      "root_cause": "invalid_date_format",
+      "incidents": 15,
+      "mean_ms": 324.2,
+      "median_ms": 298.6
+    },
+    {
+      "root_cause": "invalid_numeric_values",
+      "incidents": 10,
+      "mean_ms": 116.9,
+      "median_ms": 115.0
+    },
+    {
+      "root_cause": "missing_optional_values",
+      "incidents": 5,
+      "mean_ms": 135.7,
+      "median_ms": 117.0
+    },
+    {
+      "root_cause": "missing_required_values",
+      "incidents": 10,
+      "mean_ms": 279.6,
+      "median_ms": 231.9
+    },
+    {
+      "root_cause": "renamed_column",
+      "incidents": 10,
+      "mean_ms": 388.2,
+      "median_ms": 321.4
+    },
+    {
+      "root_cause": "storage_failure",
+      "incidents": 5,
+      "mean_ms": 149.6,
+      "median_ms": 142.4
+    },
+    {
+      "root_cause": "transient_processing_failure",
+      "incidents": 15,
+      "mean_ms": 319.3,
+      "median_ms": 186.7
+    },
+    {
+      "root_cause": "unexpected_category",
+      "incidents": 10,
+      "mean_ms": 359.4,
+      "median_ms": 297.6
+    },
+    {
+      "root_cause": "unexpected_column",
+      "incidents": 10,
+      "mean_ms": 110.9,
+      "median_ms": 98.3
+    },
+    {
+      "root_cause": "unexpected_data_type",
+      "incidents": 10,
+      "mean_ms": 364.3,
+      "median_ms": 357.7
+    }
+  ],
+  "scalability": [
+    {
+      "layout": "batched",
+      "faulty": false,
+      "size": 5000,
+      "runs": 3,
+      "seconds": 0.47,
+      "seconds_std": 0.04,
+      "records_per_second": 10635.8,
+      "detection_ms": 176.55,
+      "recovery_ms": null,
+      "peak_memory_mb": 80.6
+    },
+    {
+      "layout": "batched",
+      "faulty": false,
+      "size": 10000,
+      "runs": 3,
+      "seconds": 0.8,
+      "seconds_std": 0.04,
+      "records_per_second": 12455.17,
+      "detection_ms": 159.85,
+      "recovery_ms": null,
+      "peak_memory_mb": 82.4
+    },
+    {
+      "layout": "batched",
+      "faulty": false,
+      "size": 25000,
+      "runs": 3,
+      "seconds": 1.9,
+      "seconds_std": 0.07,
+      "records_per_second": 13130.13,
+      "detection_ms": 160.99,
+      "recovery_ms": null,
+      "peak_memory_mb": 82.8
+    },
+    {
+      "layout": "batched",
+      "faulty": false,
+      "size": 50000,
+      "runs": 3,
+      "seconds": 3.92,
+      "seconds_std": 0.24,
+      "records_per_second": 12798.47,
+      "detection_ms": 177.94,
+      "recovery_ms": null,
+      "peak_memory_mb": 83.6
+    },
+    {
+      "layout": "batched",
+      "faulty": false,
+      "size": 100000,
+      "runs": 3,
+      "seconds": 7.8,
+      "seconds_std": 0.4,
+      "records_per_second": 12870.27,
+      "detection_ms": 185.86,
+      "recovery_ms": null,
+      "peak_memory_mb": 83.8
+    },
+    {
+      "layout": "batched",
+      "faulty": true,
+      "size": 5000,
+      "runs": 3,
+      "seconds": 0.67,
+      "seconds_std": 0.02,
+      "records_per_second": 8048.57,
+      "detection_ms": 186.18,
+      "recovery_ms": 356.89,
+      "peak_memory_mb": 82.0
+    },
+    {
+      "layout": "batched",
+      "faulty": true,
+      "size": 10000,
+      "runs": 3,
+      "seconds": 1.11,
+      "seconds_std": 0.09,
+      "records_per_second": 9424.57,
+      "detection_ms": 184.33,
+      "recovery_ms": 394.05,
+      "peak_memory_mb": 83.5
+    },
+    {
+      "layout": "batched",
+      "faulty": true,
+      "size": 25000,
+      "runs": 3,
+      "seconds": 2.14,
+      "seconds_std": 0.11,
+      "records_per_second": 11891.87,
+      "detection_ms": 177.31,
+      "recovery_ms": 337.67,
+      "peak_memory_mb": 84.1
+    },
+    {
+      "layout": "batched",
+      "faulty": true,
+      "size": 50000,
+      "runs": 3,
+      "seconds": 4.32,
+      "seconds_std": 0.09,
+      "records_per_second": 11831.5,
+      "detection_ms": 176.35,
+      "recovery_ms": 389.37,
+      "peak_memory_mb": 84.9
+    },
+    {
+      "layout": "batched",
+      "faulty": true,
+      "size": 100000,
+      "runs": 3,
+      "seconds": 9.9,
+      "seconds_std": 0.68,
+      "records_per_second": 10362.37,
+      "detection_ms": 218.57,
+      "recovery_ms": 419.97,
+      "peak_memory_mb": 85.1
+    },
+    {
+      "layout": "single_file",
+      "faulty": true,
+      "size": 5000,
+      "runs": 3,
+      "seconds": 0.65,
+      "seconds_std": 0.01,
+      "records_per_second": 8357.4,
+      "detection_ms": 162.26,
+      "recovery_ms": 346.29,
+      "peak_memory_mb": 81.8
+    },
+    {
+      "layout": "single_file",
+      "faulty": true,
+      "size": 10000,
+      "runs": 3,
+      "seconds": 1.05,
+      "seconds_std": 0.15,
+      "records_per_second": 10424.77,
+      "detection_ms": 241.02,
+      "recovery_ms": 660.15,
+      "peak_memory_mb": 89.4
+    },
+    {
+      "layout": "single_file",
+      "faulty": true,
+      "size": 25000,
+      "runs": 3,
+      "seconds": 2.5,
+      "seconds_std": 0.14,
+      "records_per_second": 10863.23,
+      "detection_ms": 572.55,
+      "recovery_ms": 1623.35,
+      "peak_memory_mb": 109.1
+    },
+    {
+      "layout": "single_file",
+      "faulty": true,
+      "size": 50000,
+      "runs": 3,
+      "seconds": 4.14,
+      "seconds_std": 0.09,
+      "records_per_second": 13081.87,
+      "detection_ms": 879.21,
+      "recovery_ms": 2844.02,
+      "peak_memory_mb": 144.3
+    },
+    {
+      "layout": "single_file",
+      "faulty": true,
+      "size": 100000,
+      "runs": 3,
+      "seconds": 9.03,
+      "seconds_std": 0.32,
+      "records_per_second": 12009.47,
+      "detection_ms": 1884.56,
+      "recovery_ms": 6332.03,
+      "peak_memory_mb": 207.1
+    }
+  ],
+  "strategies": [
+    {
+      "variant": "S04/exact_10pct",
+      "strategy": "deduplicate",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 14995,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 0,
+      "recovery_ms": 111.4,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S04/exact_10pct",
+      "strategy": "hold_batch",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 0,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 14995,
+      "recovery_ms": null,
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S18/conflict_2pct",
+      "strategy": "quarantine_records",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 14695,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 300,
+      "recovery_ms": 97.5,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S18/conflict_2pct",
+      "strategy": "keep_first_version",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 14839,
+      "placeholder": 0,
+      "wrong": 156,
+      "missing": 0,
+      "recovery_ms": 98.8,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S18/conflict_2pct",
+      "strategy": "hold_batch",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 0,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 14995,
+      "recovery_ms": null,
+      "statuses": "HELD"
+    },
+    {
+      "variant": "S05/optional_15pct",
+      "strategy": "impute_placeholder",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 12491,
+      "placeholder": 2504,
+      "wrong": 0,
+      "missing": 0,
+      "recovery_ms": 160.4,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S05/optional_15pct",
+      "strategy": "impute_mode",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 13777,
+      "placeholder": 0,
+      "wrong": 1218,
+      "missing": 0,
+      "recovery_ms": 150.0,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S05/optional_15pct",
+      "strategy": "quarantine_records",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 12491,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 2504,
+      "recovery_ms": 99.9,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S11/synonym_20pct",
+      "strategy": "normalise_values",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 14995,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 0,
+      "recovery_ms": 273.2,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S11/synonym_20pct",
+      "strategy": "quarantine_records",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 11996,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 2999,
+      "recovery_ms": 128.3,
+      "statuses": "RECOVERED"
+    },
+    {
+      "variant": "S11/synonym_20pct",
+      "strategy": "hold_batch",
+      "runs": 5,
+      "truth_rows": 14995,
+      "correct": 0,
+      "placeholder": 0,
+      "wrong": 0,
+      "missing": 14995,
+      "recovery_ms": null,
+      "statuses": "HELD"
+    }
+  ],
+  "retry_limits": [
+    {
+      "retry_limit": 0,
+      "faulty_batches": 19,
+      "recovered": 0,
+      "rate": 0.0,
+      "mean_recovery_ms": null,
+      "wrong_rows": 0
+    },
+    {
+      "retry_limit": 1,
+      "faulty_batches": 19,
+      "recovered": 11,
+      "rate": 0.5789,
+      "mean_recovery_ms": 158.111,
+      "wrong_rows": 0
+    },
+    {
+      "retry_limit": 2,
+      "faulty_batches": 19,
+      "recovered": 14,
+      "rate": 0.7368,
+      "mean_recovery_ms": 169.3062,
+      "wrong_rows": 0
+    },
+    {
+      "retry_limit": 3,
+      "faulty_batches": 19,
+      "recovered": 18,
+      "rate": 0.9474,
+      "mean_recovery_ms": 265.5301,
+      "wrong_rows": 0
+    },
+    {
+      "retry_limit": 5,
+      "faulty_batches": 19,
+      "recovered": 19,
+      "rate": 1.0,
+      "mean_recovery_ms": 351.1913,
+      "wrong_rows": 0
+    }
+  ],
+  "scenario_count": 19,
+  "variant_count": 46,
+  "largest_run_records": 100000
+}

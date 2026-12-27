@@ -1,0 +1,194 @@
+# Failure scenarios with expectations written down before any experiment ran.
+#
+# expected_causes  root causes a correct diagnosis would name
+# expected_status  final batch status a correct self-healing run would reach
+# Several variants are deliberately close to or below the detection thresholds.
+scenarios:
+  S01:
+    name: Missing required column
+    category: missing_column
+    injector: drop_column
+    expected_causes: [missing_required_column]
+    expected_status: HELD
+    variants:
+      amount: {column: amount}
+      customer: {column: customer_id}
+  S02:
+    name: Unexpected additional column
+    category: schema_mismatch
+    injector: add_column
+    expected_causes: [unexpected_column]
+    expected_status: RECOVERED
+    variants:
+      currency: {column: currency, value: USD}
+      note: {column: internal_note, value: checked}
+  S03:
+    name: Incorrect data type
+    category: unexpected_data_type
+    injector: wrong_type
+    expected_causes: [unexpected_data_type]
+    expected_status: RECOVERED
+    variants:
+      currency_text_all: {column: amount, style: currency, ratio: 1.0}
+      garbage_5pct: {column: amount, style: garbage, ratio: 0.05}
+      garbage_60pct: {column: quantity, style: garbage, ratio: 0.6, expected_status: HELD}
+  S04:
+    name: Duplicate records
+    category: duplicate_records
+    injector: duplicate_rows
+    expected_causes: [duplicate_records]
+    expected_status: RECOVERED
+    variants:
+      exact_0.5pct: {ratio: 0.005}
+      exact_10pct: {ratio: 0.10}
+      exact_40pct: {ratio: 0.40}
+  S05:
+    name: Missing values
+    category: missing_values
+    injector: blank_values
+    expected_status: RECOVERED
+    variants:
+      optional_2pct: {column: customer_segment, ratio: 0.02, expected_causes: [missing_optional_values]}
+      optional_15pct: {column: customer_segment, ratio: 0.15, expected_causes: [missing_optional_values]}
+      required_5pct: {column: customer_id, ratio: 0.05, expected_causes: [missing_required_values]}
+      required_35pct: {column: customer_id, ratio: 0.35, expected_causes: [missing_required_values], expected_status: HELD}
+  S06:
+    name: Invalid numerical values
+    category: invalid_numerical_values
+    injector: bad_numbers
+    expected_causes: [invalid_numeric_values]
+    expected_status: RECOVERED
+    variants:
+      negative_1pct: {column: amount, ratio: 0.01, value: "-25.00"}
+      huge_5pct: {column: quantity, ratio: 0.05, value: "99999"}
+  S07:
+    name: Corrupted records
+    category: corrupted_input
+    injector: corrupt_lines
+    expected_causes: [corrupted_records]
+    expected_status: RECOVERED
+    variants:
+      rows_1pct: {ratio: 0.01}
+      rows_10pct: {ratio: 0.10}
+      rows_30pct: {ratio: 0.30, expected_status: HELD}
+  S08:
+    name: Sudden volume decrease
+    category: abnormal_record_volume
+    injector: drop_rows
+    expected_causes: [volume_drop]
+    expected_status: HELD
+    variants:
+      minus_10pct: {ratio: 0.10}
+      minus_25pct: {ratio: 0.25}
+      minus_70pct: {ratio: 0.70}
+  S09:
+    name: Sudden volume increase
+    category: abnormal_record_volume
+    injector: extra_rows
+    expected_causes: [volume_spike]
+    expected_status: HELD
+    variants:
+      plus_10pct: {ratio: 0.10}
+      plus_50pct: {ratio: 0.50}
+      plus_200pct: {ratio: 2.00}
+  S10:
+    name: Invalid date formats
+    category: unexpected_data_type
+    injector: bad_dates
+    expected_causes: [invalid_date_format]
+    expected_status: RECOVERED
+    variants:
+      slash_format_all: {style: "%Y/%m/%d", ratio: 1.0}
+      impossible_3pct: {style: impossible, ratio: 0.03}
+      ambiguous_all: {style: "%d/%m/%Y", ratio: 1.0, expected_status: HELD}
+  S11:
+    name: Unexpected categorical values
+    category: invalid_categorical_values
+    injector: bad_categories
+    expected_causes: [unexpected_category]
+    expected_status: RECOVERED
+    variants:
+      synonym_20pct: {column: payment_method, ratio: 0.20, value: "Credit Card", only: card}
+      unknown_4pct: {column: payment_method, ratio: 0.04, value: crypto}
+  S12:
+    name: Temporary processing failure
+    category: processing_failure
+    injector: processing_fault
+    expected_causes: [transient_processing_failure]
+    expected_status: RECOVERED
+    variants:
+      fails_once: {failures: 1}
+      fails_three_times: {failures: 3}
+      never_succeeds: {failures: 999, expected_status: FAILED}
+  S13:
+    name: Renamed column
+    category: schema_mismatch
+    injector: rename_column
+    expected_causes: [renamed_column]
+    variants:
+      known_alias: {column: customer_id, to: cust_id, expected_status: RECOVERED}
+      unknown_name: {column: customer_id, to: customer_ref, expected_status: HELD}
+  S14:
+    name: Numeric distribution shift
+    category: invalid_numerical_values
+    injector: scale_values
+    expected_causes: [numeric_distribution_shift]
+    expected_status: HELD
+    variants:
+      plus_5pct: {column: amount, factor: 1.05}
+      plus_30pct: {column: amount, factor: 1.30}
+      cents_as_units: {column: amount, factor: 100}
+  S15:
+    name: Category mix shift
+    category: abnormal_distribution
+    injector: shift_mix
+    expected_causes: [category_mix_shift]
+    expected_status: HELD
+    variants:
+      region_8pct: {column: store_region, ratio: 0.08, value: north}
+      region_40pct: {column: store_region, ratio: 0.40, value: north}
+  S16:
+    name: Temporary storage failure
+    category: storage_issue
+    injector: storage_fault
+    expected_causes: [storage_failure]
+    expected_status: RECOVERED
+    variants:
+      locked_once: {failures: 1}
+  S17:
+    name: Unreadable file
+    category: corrupted_input
+    injector: destroy_header
+    expected_causes: [unreadable_input]
+    expected_status: REJECTED
+    variants:
+      binary_header: {}
+  S18:
+    name: Conflicting duplicates
+    category: duplicate_records
+    injector: conflicting_rows
+    expected_causes: [conflicting_duplicates]
+    expected_status: RECOVERED
+    variants:
+      conflict_2pct: {ratio: 0.02}
+  S19:
+    name: Two faults at once
+    category: compound
+    injector: compound
+    expected_status: RECOVERED
+    variants:
+      duplicates_and_bad_dates:
+        parts:
+          - {injector: duplicate_rows, ratio: 0.10}
+          - {injector: bad_dates, style: impossible, ratio: 0.03}
+        expected_causes: [duplicate_records, invalid_date_format]
+      alias_and_missing_values:
+        parts:
+          - {injector: blank_values, column: customer_id, ratio: 0.05}
+          - {injector: rename_column, column: customer_id, to: cust_id}
+        expected_causes: [renamed_column, missing_required_values]
+      corrupt_and_transient:
+        parts:
+          - {injector: corrupt_lines, ratio: 0.02}
+          - {injector: processing_fault, failures: 1}
+        expected_causes: [corrupted_records, transient_processing_failure]
