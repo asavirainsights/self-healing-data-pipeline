@@ -16,7 +16,7 @@ All ten phases are complete.
 | 6. Tests | 232 tests |
 | 7. Benchmark | Experiments A to E, raw CSV files, tables, 7 charts |
 | 8. Dashboard | 7 pages on live data |
-| 9. Documentation | README and 8 documents |
+| 9. Documentation | README and 7 documents |
 | 10. Final verification | Described below |
 
 ## 2. Tested
