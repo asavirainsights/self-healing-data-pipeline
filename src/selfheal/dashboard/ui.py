@@ -10,10 +10,10 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-ACCENT, ORANGE, AQUA = "#8b6cf0", "#e76624", "#00a888"     # passed colour-blind and contrast checks on CARD
-NEUTRAL = "#6e7681"
-CARD, LINE, INK, MUTED = "#161b22", "#2b323c", "#e6edf3", "#9aa4b0"
-GOOD, WARNING, CRITICAL = "#3fb950", "#fbb315", "#f47174"
+ACCENT, ORANGE, VIOLET = "#008a7c", "#cf5f28", "#7a5bb5"     # passed colour-blind and contrast checks on CARD
+NEUTRAL = "#a39a8c"
+PAGE, CARD, LINE, INK, MUTED = "#f8f2e7", "#ffffff", "#e6dccb", "#2b2620", "#6b6255"
+GOOD, WARNING, CRITICAL = "#2e7d32", "#945c00", "#b3261e"
 
 # Symbol and colour per state. The symbol and the word carry the meaning without the colour.
 STATUS_STYLE = {
@@ -22,29 +22,52 @@ STATUS_STYLE = {
     "PROCESSING": ("…", MUTED), "DETECTED": ("…", MUTED), "RESOLVED_MANUALLY": ("✓", GOOD),
 }
 CSS = f"""<style>
-.block-container {{padding-top: 2.8rem; max-width: 1320px;}}
-h1 {{font-size: 1.75rem !important; font-weight: 600 !important; padding-bottom: .4rem !important;}}
-h2, h3 {{font-size: 1.1rem !important; font-weight: 600 !important;}}
-[data-testid="stSidebar"] {{border-right: 1px solid {LINE};}}
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-title) {{background: {CARD};}}
-.card-title {{font-size: 1rem; font-weight: 600; color: {INK};}}
-.card-note {{font-size: .82rem; color: {MUTED};}}
-.tiles {{display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 2px 0 14px;}}
-.tile {{background: {CARD}; border: 1px solid {LINE}; border-radius: 8px; padding: 12px 14px;}}
-.tile .k {{color: {MUTED}; font-size: .82rem;}}
-.tile .v {{color: {INK}; font-size: 1.5rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere;}}
-.tile .n {{color: {MUTED}; font-size: .8rem;}}
-.banner {{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; background: {CARD}; border: 1px solid {LINE};
-  border-radius: 8px; padding: 12px 16px; margin: 2px 0 12px;}}
-.pill {{border: 1px solid currentColor; border-radius: 999px; padding: 2px 12px; font-weight: 600; font-size: .92rem;}}
+.stApp {{background: {PAGE};}}
+[data-testid="stHeader"] {{background: transparent;}}
+[data-testid="stDecoration"] {{display: none;}}
+.block-container {{padding-top: 1.6rem; max-width: 1240px;}}
+h1 {{font-size: 1.9rem !important; font-weight: 700 !important; padding: .6rem 0 .4rem !important;}}
+h2, h3 {{font-size: 1.12rem !important; font-weight: 600 !important;}}
+.st-key-topnav {{flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 4px !important;
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; padding: 8px 12px;}}
+.st-key-topnav div {{width: auto !important;}}
+.st-key-topnav [data-testid="stMarkdownContainer"] {{margin-bottom: 0;}}
+.st-key-topnav a {{width: auto !important; margin: 0; border-radius: 8px; padding: 2px 11px;}}
+.st-key-topnav a p {{font-size: .92rem; white-space: nowrap;}}
+.brand {{font-weight: 700; color: {ACCENT}; white-space: nowrap; padding: 0 12px 0 6px;}}
+[data-baseweb="select"] > div {{background: {CARD}; border-color: {LINE};}}
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] .card-title) {{
+  background: {CARD}; border-color: {LINE}; border-radius: 12px;}}
+.card-title {{font-size: 1.02rem; font-weight: 600; color: {INK};}}
+.card-note {{font-size: .84rem; color: {MUTED};}}
+.tiles {{display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; margin: 2px 0 14px;}}
+.tiles.four {{grid-template-columns: repeat(auto-fit, minmax(max(150px, 24%), 1fr));}}
+.tile {{padding: 14px 18px; box-shadow: 1px 1px 0 0 {LINE};}}
+.tile .k {{color: {MUTED}; font-size: .86rem;}}
+.tile .v {{color: {INK}; font-size: 1.65rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;}}
+.tile .n {{color: {MUTED}; font-size: .82rem;}}
+.banner {{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px;}}
+.pill {{border-radius: 999px; padding: 3px 14px; font-weight: 600; font-size: .92rem; color: {CARD};}}
 .banner .t {{color: {INK};}}
 </style>"""
+
+
+def top_bar(pages: list, current: object) -> None:
+    """Page links in one bar above the content, with the open page highlighted."""
+    with st.container(key="topnav"):
+        st.markdown('<div class="brand">Self-healing pipeline</div>', unsafe_allow_html=True)
+        for page in pages:
+            st.page_link(page)
+    position = next(i for i, page in enumerate(pages) if page.url_path == current.url_path) + 2     # the brand is child 1
+    st.markdown(f"<style>.st-key-topnav > div:nth-child({position}) a {{background: {ACCENT};}}"
+                f".st-key-topnav > div:nth-child({position}) a * {{color: {CARD} !important;}}</style>", unsafe_allow_html=True)
 
 
 def banner(state: str, note: str) -> None:
     """Overall pipeline state as one line."""
     symbol, colour = {"Healthy": ("✓", GOOD), "Needs review": ("‖", WARNING)}.get(state, ("✕", CRITICAL))
-    st.markdown(f'<div class="banner"><span class="pill" style="color:{colour}">{symbol} {html.escape(state)}</span>'
+    st.markdown(f'<div class="banner"><span class="pill" style="background:{colour}">{symbol} {html.escape(state)}</span>'
                 f'<span class="t">{html.escape(note)}</span></div>', unsafe_allow_html=True)
 
 
@@ -62,7 +85,8 @@ def tiles(items: list[tuple[str, str, str]]) -> None:
     cells = "".join(
         f'<div class="tile"><div class="k">{html.escape(k)}</div><div class="v">{html.escape(v)}</div>'
         f'<div class="n">{html.escape(n)}</div></div>' for k, v, n in items)
-    st.markdown(f'<div class="tiles">{cells}</div>', unsafe_allow_html=True)
+    layout = "tiles four" if len(items) > 6 else "tiles"
+    st.markdown(f'<div class="{layout}">{cells}</div>', unsafe_allow_html=True)
 
 
 def status(value: str) -> str:
@@ -114,7 +138,7 @@ def bars(frame: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",.
 
 def lines(frame: pd.DataFrame, x: str, y: str, x_title: str, y_title: str, series: str | None = None,
           order: list[str] | None = None, fmt: str = ",.0f", height: int = 260,
-          colours: tuple[str, ...] = (ACCENT, ORANGE, AQUA)) -> None:
+          colours: tuple[str, ...] = (ACCENT, ORANGE, VIOLET)) -> None:
     """Line chart with point markers and tooltips."""
     enc = {"x": alt.X(f"{x}:Q", title=x_title, axis=alt.Axis(tickMinStep=1, grid=False, format=",d")),
            "y": alt.Y(f"{y}:Q", title=y_title, axis=alt.Axis(format=fmt), scale=alt.Scale(zero=True)),
@@ -138,7 +162,7 @@ def table(frame: pd.DataFrame, **config: object) -> None:
 
 def activity(frame: pd.DataFrame) -> None:
     """Stacked bars: where the received rows of each batch went."""
-    parts = {"Loaded": ACCENT, "Quarantined": ORANGE, "Duplicates removed": AQUA, "Not loaded": NEUTRAL}
+    parts = {"Loaded": ACCENT, "Quarantined": ORANGE, "Duplicates removed": VIOLET, "Not loaded": NEUTRAL}
     wide = pd.DataFrame({
         "batch": frame["sequence"], "file": frame["source_name"], "Loaded": frame["loaded"],
         "Quarantined": frame["quarantined"], "Duplicates removed": frame["duplicates_removed"]})
