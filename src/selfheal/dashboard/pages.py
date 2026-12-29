@@ -85,7 +85,7 @@ def monitoring() -> None:
                        "sequence": "No.", "batch_id": "Batch", "source_name": "File", "status": "Status", "received": "Received",
                        "loaded": "Loaded", "quarantined": "Quarantined", "duplicates_removed": "Duplicates removed",
                        "quality": "Share loaded", "total_ms": "Time (ms)", "started_at": "Started (UTC)"}),
-             **{"Time (ms)": st.column_config.NumberColumn(format="%.0f")})
+             **{"Time (ms)": "%.0f"})
     batch_id = st.selectbox("Verification checks for batch", shown["batch_id"].iloc[::-1])
     checks = data.query("SELECT check_name, passed, expected, actual FROM verification_checks WHERE batch_id=? ORDER BY id", (batch_id,))
     if checks.empty:
@@ -133,7 +133,7 @@ def quality() -> None:
     ui.table(findings.iloc[::-1][["batch_id", "code", "column_name", "affected", "ratio", "message"]].assign(
         ratio=lambda f: f["ratio"] * 100).rename(columns={
             "batch_id": "Batch", "code": "Signal", "column_name": "Column", "affected": "Rows", "ratio": "Share (%)", "message": "Detail"}),
-        **{"Share (%)": st.column_config.NumberColumn(format="%.1f")})
+        **{"Share (%)": "%.1f"})
 
 
 def _incident_table(frame: pd.DataFrame) -> None:
@@ -141,11 +141,10 @@ def _incident_table(frame: pd.DataFrame) -> None:
         st.caption("No incidents.")
         return
     view = pd.DataFrame({
-        "Detected (UTC)": frame["detected_at"], "Incident": frame["incident_id"], "Batch": frame["batch_id"],
-        "Root cause": frame["root_cause"].map(ui.words), "Severity": frame["severity"].str.capitalize(),
-        "Evidence score": frame["confidence"], "Rows affected": frame["affected"],
-        "Strategy": frame["strategy"].map(ui.words), "Status": frame["status"].map(ui.status)})
-    ui.table(view, **{"Evidence score": st.column_config.NumberColumn(format="%.2f")})
+        "Detected (UTC)": frame["detected_at"], "Incident": frame["incident_id"], "Root cause": frame["root_cause"].map(ui.words),
+        "Severity": frame["severity"].str.capitalize(), "Status": frame["status"].map(ui.status), "Strategy": frame["strategy"].map(ui.words),
+        "Rows affected": frame["affected"], "Evidence score": frame["confidence"], "Batch": frame["batch_id"]})
+    ui.table(view, **{"Evidence score": "%.2f"})
 
 
 def incident_page() -> None:
@@ -188,7 +187,7 @@ def incident_page() -> None:
         st.markdown("**Recovery attempts**")
         attempts["strategy"], attempts["outcome"] = attempts["strategy"].map(ui.words), attempts["outcome"].map(ui.words)
         ui.table(attempts.rename(columns={"attempt": "Attempt", "strategy": "Strategy", "outcome": "Outcome", "detail": "Detail", "duration_ms": "Time (ms)"}),
-                 **{"Time (ms)": st.column_config.NumberColumn(format="%.1f")})
+                 **{"Time (ms)": "%.1f"})
     aside = data.query("SELECT row_number, disposition, reason, payload FROM quarantine_records WHERE incident_id=? ORDER BY row_number LIMIT 200", (chosen_id,))
     if not aside.empty:
         st.markdown("**Rows set aside** (first 200)")
@@ -220,7 +219,7 @@ def recovery() -> None:
     grouped["category"] = grouped["category"].map(ui.words)
     ui.table(grouped.rename(columns={"category": "Category", "incidents": "Incidents", "recovered": "Recovered",
                                      "contained": "Contained", "failed": "Failed", "time": "Mean recovery (ms)"}),
-             **{"Mean recovery (ms)": st.column_config.NumberColumn(format="%.0f")})
+             **{"Mean recovery (ms)": "%.0f"})
     if recovered.empty:
         return
     left, right = st.columns(2)

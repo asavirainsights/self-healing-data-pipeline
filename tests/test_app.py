@@ -114,3 +114,33 @@ def test_dashboard_simulation_runs_the_real_pipeline(monkeypatch, filled):
     app.button[0].click().run()
     assert not app.exception and len(data.batches()) == before + 1
     assert "Held" in " ".join(s.value for s in app.subheader)
+
+
+def rendered_table(monkeypatch, frame, **formats):
+    from selfheal.dashboard import ui
+
+    out = []
+    monkeypatch.setattr(ui.st, "html", out.append)
+    monkeypatch.setattr(ui.st, "caption", out.append)
+    ui.table(frame, **formats)
+    return out
+
+
+def test_table_escapes_text_from_incoming_files(monkeypatch):
+    hostile = '<img src=x onerror="alert(1)">'
+    frame = pd.DataFrame({name: [hostile] for name in ("Original record", "Detail", "Status", "Severity", "Other", hostile)})
+    text = rendered_table(monkeypatch, frame)[0]
+    assert "<img" not in text and text.count("&lt;img") >= 6
+
+
+def test_table_formats_values(monkeypatch):
+    frame = pd.DataFrame({"Rows": [12345, 0], "Time (ms)": [3.456, None], "Share loaded": ["88.5%", "–"],
+                          "Status": ["RECOVERED, HELD", "✓ Completed"], "Observed (UTC)": ["2026-12-27T19:24:26.977+00:00", None]})
+    text = rendered_table(monkeypatch, frame, **{"Time (ms)": "%.1f"})[0]
+    for expected in (">12,345<", ">3.5<", "width:88%", "↻ Recovered", "‖ Held", "✓ Completed", ">2026-12-27 19:24:26<", ">–<"):
+        assert expected in text, expected
+
+
+def test_long_table_says_that_it_is_cut(monkeypatch):
+    out = rendered_table(monkeypatch, pd.DataFrame({"Rows": range(250)}))
+    assert out[0].count("<tr>") == 201 and out[1] == "Showing 200 of 250 rows."

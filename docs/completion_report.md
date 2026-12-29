@@ -13,7 +13,7 @@ All ten phases are complete.
 | 3. Detection | Validation rules, schema drift, statistical checks, root-cause classifier |
 | 4. Recovery | 9 data repair strategies (7 configured, 2 for comparison), retries, quarantine, rollback, hold and release, 11 checks |
 | 5. Failure injection | 19 scenarios, 46 variants, expected and actual results stored |
-| 6. Tests | 232 tests |
+| 6. Tests | 235 tests |
 | 7. Benchmark | Experiments A to E, raw CSV files, tables, 7 charts |
 | 8. Dashboard | 7 pages on live data |
 | 9. Documentation | README and 7 documents |
@@ -21,7 +21,7 @@ All ten phases are complete.
 
 ## 2. Tested
 
-- 232 automated tests: 232 passed, 0 failed, 0 skipped.
+- 235 automated tests: 235 passed, 0 failed, 0 skipped.
 - The demo ran through `demo.cmd`; every scene ended as expected.
 - All dashboard pages were opened in a browser, and a simulation was run from the page.
 - A fresh clone was installed with `setup.cmd`; its demo and all 232 tests passed there too.

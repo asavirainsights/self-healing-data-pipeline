@@ -252,7 +252,7 @@ docs/              Design, methodology, results and limitations
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-232 tests cover every component, unsuccessful recoveries, crash recovery, deliberate damage to staged data, all dashboard pages, and a check that the published summary follows from the raw results.
+235 tests cover every component, unsuccessful recoveries, crash recovery, deliberate damage to staged data, all dashboard pages, and a check that the published summary follows from the raw results.
 
 GitHub Actions runs the suite and the end-to-end demo on Windows for every push.
 

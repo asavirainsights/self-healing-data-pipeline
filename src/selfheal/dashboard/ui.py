@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 from contextlib import contextmanager
+from numbers import Number
 from typing import Iterator
 
 import altair as alt
@@ -12,20 +13,31 @@ import streamlit as st
 
 ACCENT, ORANGE, VIOLET = "#008a7c", "#cf5f28", "#7a5bb5"     # passed colour-blind and contrast checks on CARD
 NEUTRAL = "#a39a8c"
+ACCENT_TEXT, ORANGE_TEXT = "#00695f", "#a8420f"     # darker steps, readable as small text on a tint
 PAGE, CARD, LINE, INK, MUTED = "#f8f2e7", "#ffffff", "#e6dccb", "#2b2620", "#6b6255"
+HEAD, STRIPE, HOVER = "#f1e8d8", "#fdfaf4", "#e8f4f2"     # table header, even rows, row under the pointer
 GOOD, WARNING, CRITICAL = "#2e7d32", "#945c00", "#b3261e"
+
+# Windows fonts, so nothing is downloaded. Other systems use the fallbacks.
+DISPLAY = "Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Segoe UI', sans-serif"     # headings and figures
+BODY = "'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
+MONO = "Consolas, 'Cascadia Mono', Menlo, monospace"     # ids, codes and file names
 
 # Symbol and colour per state. The symbol and the word carry the meaning without the colour.
 STATUS_STYLE = {
-    "COMPLETED": ("✓", GOOD), "RECOVERED": ("↻", ACCENT), "HELD": ("‖", WARNING), "CONTAINED": ("‖", WARNING),
+    "COMPLETED": ("✓", GOOD), "RECOVERED": ("↻", ACCENT_TEXT), "HELD": ("‖", WARNING), "CONTAINED": ("‖", WARNING),
     "REJECTED": ("✕", CRITICAL), "BLOCKED": ("✕", CRITICAL), "FAILED": ("✕", CRITICAL), "INTERRUPTED": ("✕", CRITICAL),
     "PROCESSING": ("…", MUTED), "DETECTED": ("…", MUTED), "RESOLVED_MANUALLY": ("✓", GOOD),
 }
 CSS = f"""<style>
 .stApp {{background: {PAGE};}}
+.stApp :where(p, label, div, span, button, input, li, a, td, th):not([data-testid="stIconMaterial"]) {{font-family: {BODY};}}
+.stApp h1, .stApp h1 *, .stApp h2, .stApp h2 *, .stApp h3, .stApp h3 *, .stApp .card-title, .stApp .brand,
+.stApp .tile .v, .stApp .tbl th {{font-family: {DISPLAY} !important;}}
+.stApp .tbl .mono {{font-family: {MONO}; font-size: .84rem; color: {MUTED};}}
 [data-testid="stHeader"] {{background: transparent;}}
 [data-testid="stDecoration"] {{display: none;}}
-.block-container {{padding-top: 1.6rem; max-width: 1240px;}}
+.block-container {{padding: 1.6rem 1.5rem 3rem; max-width: 1360px;}}
 h1 {{font-size: 1.9rem !important; font-weight: 700 !important; padding: .6rem 0 .4rem !important;}}
 h2, h3 {{font-size: 1.12rem !important; font-weight: 600 !important;}}
 .st-key-topnav {{flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 4px !important;
@@ -45,11 +57,26 @@ h2, h3 {{font-size: 1.12rem !important; font-weight: 600 !important;}}
 .tiles.four {{grid-template-columns: repeat(auto-fit, minmax(max(150px, 24%), 1fr));}}
 .tile {{padding: 14px 18px; box-shadow: 1px 1px 0 0 {LINE};}}
 .tile .k {{color: {MUTED}; font-size: .86rem;}}
-.tile .v {{color: {INK}; font-size: 1.65rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere;}}
+.tile .v {{color: {INK}; font-size: 1.75rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;}}
 .tile .n {{color: {MUTED}; font-size: .82rem;}}
 .banner {{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px;}}
 .pill {{border-radius: 999px; padding: 3px 14px; font-weight: 600; font-size: .92rem; color: {CARD};}}
 .banner .t {{color: {INK};}}
+.tbl {{background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: auto; max-height: 430px;}}
+.tbl table {{width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9rem; color: {INK}; margin: 0;}}
+.tbl th {{position: sticky; top: 0; z-index: 1; background: {HEAD}; color: {INK}; font-weight: 600; font-size: .88rem; text-align: left;
+  white-space: nowrap; padding: 11px 12px; border: 0; border-bottom: 2px solid {ACCENT};}}
+.tbl td {{padding: 9px 12px; border: 0; border-bottom: 1px solid {LINE}; vertical-align: middle; white-space: nowrap;}}
+.tbl tr:last-child td {{border-bottom: 0;}}
+.tbl tbody tr:nth-child(even) td {{background: {STRIPE};}}
+.tbl tbody tr:hover td {{background: {HOVER};}}
+.tbl .num {{text-align: right; font-variant-numeric: tabular-nums;}}
+.tbl .zero {{color: {MUTED};}}
+.tbl .wrap {{white-space: normal; min-width: 210px; overflow-wrap: anywhere;}}
+.tbl .clip {{max-width: 200px; overflow: hidden; text-overflow: ellipsis;}}
+.tag {{display: inline-block; border-radius: 999px; padding: 2px 11px; font-size: .82rem; font-weight: 600; margin-right: 4px;}}
+.meter {{display: inline-block; vertical-align: middle; width: 54px; height: 6px; margin-right: 9px; border-radius: 3px; background: {LINE}; overflow: hidden;}}
+.meter i {{display: block; height: 100%; background: {ACCENT};}}
 </style>"""
 
 
@@ -97,12 +124,6 @@ def check(passed: bool, yes: str = "Passed", no: str = "Failed") -> str:
     return f"✓ {yes}" if passed else f"✕ {no}"
 
 
-def _state_colour(text: object) -> str:
-    """CSS for a table cell that starts with one of the state symbols."""
-    colour = {"✓": GOOD, "↻": ACCENT, "‖": WARNING, "✕": CRITICAL}.get(str(text)[:1])
-    return f"color: {colour}" if colour else ""
-
-
 def words(value: object) -> str:
     return str(value).replace("_", " ").capitalize() if value else "–"
 
@@ -116,7 +137,7 @@ def milliseconds(value: float | None) -> str:
 
 
 def _style(chart: alt.Chart, height: int) -> alt.Chart:
-    return (chart.properties(height=height, background="transparent").configure_view(strokeWidth=0)
+    return (chart.properties(height=height, background="transparent").configure(font="Segoe UI").configure_view(strokeWidth=0)
             .configure_axis(gridColor=LINE, domainColor=LINE, tickSize=0, labelColor=MUTED,
                             titleColor=MUTED, titleFontWeight="normal", labelLimit=260)
             .configure_legend(orient="top", title=None, labelColor=INK))
@@ -130,7 +151,7 @@ def bars(frame: pd.DataFrame, label: str, value: str, title: str, fmt: str = ",.
     """Horizontal bars with a value at each end."""
     base = alt.Chart(frame).encode(
         y=alt.Y(f"{label}:N", sort="-x", title=None),
-        x=alt.X(f"{value}:Q", title=title, scale=alt.Scale(domain=[0, max(float(frame[value].max()) * 1.25, 1e-9)])),
+        x=alt.X(f"{value}:Q", title=title, axis=alt.Axis(labelExpr="datum.value % 1 ? '' : format(datum.value, ',d')"), scale=alt.Scale(domain=[0, max(float(frame[value].max()) * 1.25, 1e-9)])),
         tooltip=[alt.Tooltip(f"{label}:N", title="Name"), alt.Tooltip(f"{value}:Q", title=title, format=fmt)])
     text = base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text(f"{value}:Q", format=fmt))
     show(base.mark_bar(color=colour, size=16, cornerRadiusEnd=4) + text, max(110, 34 * len(frame) + 40))
@@ -152,12 +173,69 @@ def lines(frame: pd.DataFrame, x: str, y: str, x_title: str, y_title: str, serie
     show(chart, height)
 
 
-def table(frame: pd.DataFrame, **config: object) -> None:
+MAX_ROWS = 200
+CODES = {"Batch", "Incident", "File", "Signal", "Column", "Variant", "Fault", "Original record"}
+CLIPPED = {"File", "Expected", "Actual", "Original record"}
+LONG_TEXT = {"Detail", "Evidence", "Reason"}
+STATES = {"Status", "Result", "Outcome", "Batch status", "Expected status", "Actual status"}
+METERS = {"Share loaded": 100.0, "Evidence score": 1.0, "Strength": 1.0}     # column and its full-scale value
+SEVERITY = {"low": MUTED, "medium": WARNING, "high": ORANGE_TEXT, "critical": CRITICAL}
+
+
+def _tag(text: str, colour: str) -> str:
+    return f'<span class="tag" style="color:{colour};background:{colour}1a">{html.escape(text)}</span>'
+
+
+def _state_tags(value: str) -> str:
+    """One label per state. Accepts raw states, several states, and texts made by status() or check()."""
+    symbols = {"✓": GOOD, "↻": ACCENT_TEXT, "‖": WARNING, "✕": CRITICAL}
+    if value[:1] in symbols:
+        return _tag(value, symbols[value[0]])
+    parts = [part.strip() for part in value.split(",")]
+    if all(part.split(" ")[0].upper() in STATUS_STYLE for part in parts):
+        return "".join(_tag(status(part.upper()), STATUS_STYLE[part.split(" ")[0].upper()][1]) for part in parts)
+    return html.escape(value)
+
+
+def _cell(name: str, value: object, fmt: str | None, numeric: bool) -> str:
+    """One table cell. All text is escaped, because it can come from incoming files."""
+    if value is None or (not isinstance(value, (list, dict)) and pd.isna(value)):
+        return f'<td class="{"num " if numeric else ""}zero">–</td>'
+    number = isinstance(value, Number) and not isinstance(value, bool)
+    if not number:
+        text = str(value)
+    elif fmt or name in METERS:
+        text = (fmt or "%.2f") % value
+    else:
+        text = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.{3 if abs(value) < 1 else 2}f}"
+    if name.endswith("(UTC)"):
+        text = text[:19].replace("T", " ")
+    if name in METERS and text != "–":
+        share = max(0.0, min(1.0, float(text.rstrip("%")) / METERS[name]))
+        return f'<td class="num"><span class="meter"><i style="width:{100 * share:.0f}%"></i></span>{html.escape(text)}</td>'
+    if name in STATES:
+        return f"<td>{_state_tags(text)}</td>"
+    if name == "Severity":
+        return f"<td>{_tag(text.capitalize(), SEVERITY.get(text.lower(), MUTED))}</td>"
+    if number:
+        return f'<td class="num{" zero" if value == 0 else ""}">{text}</td>'
+    classes = [c for c, names in (("mono", CODES), ("clip", CLIPPED), ("wrap", LONG_TEXT)) if name in names]
+    hint = f' title="{html.escape(text)}"' if name in CLIPPED else ""
+    return f'<td class="{" ".join(classes)}"{hint}>{html.escape(text)}</td>'
+
+
+def table(frame: pd.DataFrame, **formats: str) -> None:
+    """A styled table. `formats` gives printf formats for number columns, for example {"Time (ms)": "%.0f"}."""
     for name in frame.select_dtypes("datetimetz"):
         frame = frame.assign(**{name: frame[name].dt.strftime("%Y-%m-%d %H:%M:%S")})
-    states = [c for c in ("Status", "Result", "Batch status") if c in frame.columns]
-    shown = frame.style.map(_state_colour, subset=states) if states else frame
-    st.dataframe(shown, hide_index=True, use_container_width=True, column_config=config or None)
+    shown = frame.head(MAX_ROWS)
+    numeric = {c for c in frame.columns if pd.api.types.is_numeric_dtype(frame[c]) or c in METERS} - STATES
+    head = "".join(f'<th class="{"num" if c in numeric else ""}">{html.escape(str(c))}</th>' for c in shown.columns)
+    body = "".join("<tr>" + "".join(_cell(c, v, formats.get(c), c in numeric) for c, v in zip(shown.columns, row)) + "</tr>"
+                   for row in shown.astype(object).itertuples(index=False, name=None))
+    st.html(f'<div class="tbl"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+    if len(frame) > MAX_ROWS:
+        st.caption(f"Showing {MAX_ROWS} of {len(frame):,} rows.")
 
 
 def activity(frame: pd.DataFrame) -> None:
