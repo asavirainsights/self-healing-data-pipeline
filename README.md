@@ -1,8 +1,43 @@
-# Self-Healing Data Pipeline
+<p align="center"><img src="docs/media/banner.png" alt="Self-Healing Data Pipeline: detect, diagnose, repair, verify, publish"></p>
+
+<h1 align="center">Self-Healing Data Pipeline</h1>
+
+<p align="center">
+  <a href="https://github.com/asavirainsights/self-healing-data-pipeline/actions/workflows/tests.yml"><img src="https://github.com/asavirainsights/self-healing-data-pipeline/actions/workflows/tests.yml/badge.svg" alt="Test status"></a>
+  <img src="https://img.shields.io/badge/python-3.11-3776ab" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/storage-SQLite-0f80cc" alt="SQLite">
+  <img src="https://img.shields.io/badge/dashboard-Streamlit-ff4b4b" alt="Streamlit">
+  <a href="https://github.com/asavirainsights/self-healing-data-pipeline/releases"><img src="https://img.shields.io/github/v/release/asavirainsights/self-healing-data-pipeline" alt="Latest release"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#experimental-results">Results</a> ·
+  <a href="#dashboard">Dashboard</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#limitations">Limitations</a>
+</p>
 
 A data pipeline that detects data faults, works out the probable cause, repairs what is safe to repair, and publishes only output that has passed independent checks. It runs offline on an ordinary laptop with Python and SQLite.
 
-![Dashboard overview](docs/media/overview.jpg)
+<p align="center"><img src="docs/media/demo.gif" width="480" alt="The dashboard detects, repairs and verifies a batch with two faults, then holds a batch with a missing column"></p>
+
+<p align="center"><em>Two injected faults are repaired and verified. A batch without its amount column is held for a person.</em></p>
+
+## Quick start
+
+Windows with Python 3.11. Internet is needed only for the first command.
+
+```powershell
+git clone https://github.com/asavirainsights/self-healing-data-pipeline.git
+cd self-healing-data-pipeline
+.\setup.cmd
+.\demo.cmd
+.\selfheal.cmd dashboard
+```
+
+The demo processes clean files, injects faults and shows each one being detected, diagnosed, and repaired or held. The dashboard then shows the same batches at http://localhost:8502.
 
 ## Results at a glance
 
@@ -167,19 +202,7 @@ The data is synthetic and the faults are self-written. Small shifts pass unnotic
 - Allow quarantined rows to be corrected and resubmitted.
 - Watch a folder or run on a schedule.
 
-## Installation
-
-Windows, Python 3.11. Internet is needed once.
-
-```powershell
-.\setup.cmd
-```
-
 ## Usage
-
-```powershell
-.\demo.cmd
-```
 
 | Command | Purpose |
 |---|---|
@@ -201,7 +224,26 @@ To use other data, edit [config/contract.yaml](config/contract.yaml) and choose 
 
 It opens at http://localhost:8502 with seven pages: overview, monitoring, data quality, incidents, recovery analytics, experiment results and failure simulation. Run the demo first so there is data to see. A presentation script is in [docs/demo_guide.md](docs/demo_guide.md).
 
-![Failure simulation](docs/media/simulation.jpg)
+| Overview | Failure simulation |
+|---|---|
+| ![Dashboard overview](docs/media/overview.jpg) | ![Failure simulation](docs/media/simulation.jpg) |
+| **Incidents** | **Data quality** |
+| ![Incident list with diagnosis](docs/media/incidents.jpg) | ![Data quality trends](docs/media/quality.jpg) |
+| **Recovery analytics** | **Experiment results** |
+| ![Recovery analytics](docs/media/recovery.jpg) | ![Experiment results](docs/media/experiments.jpg) |
+
+## Project structure
+
+```text
+config/            Data contract, root causes, recovery policies, scenarios, experiments
+src/selfheal/      Pipeline, detectors, diagnosis, verification, command line
+  recovery/        Recovery strategies and the engine that selects them
+  benchmark/       Experiments, scoring against ground truth, charts
+  dashboard/       Streamlit pages
+tests/             Automated tests
+results/           Raw measurements, summary tables, charts, configuration used
+docs/              Design, methodology, results and limitations
+```
 
 ## Testing
 
@@ -210,6 +252,21 @@ It opens at http://localhost:8502 with seven pages: overview, monitoring, data q
 ```
 
 232 tests cover every component, unsuccessful recoveries, crash recovery, deliberate damage to staged data, all dashboard pages, and a check that the published summary follows from the raw results.
+
+GitHub Actions runs the suite and the end-to-end demo on Windows for every push.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/architecture.md) | Components, data model and design decisions |
+| [Experimental methodology](docs/experimental_methodology.md) | Ground truth, seeds, metrics and controls |
+| [Results](docs/results.md) | All measurements, including the failures |
+| [Recovery strategies](docs/recovery_strategies.md) | What is repaired, what is held, and why |
+| [Limitations](docs/limitations.md) | What the project does not show |
+| [Demo guide](docs/demo_guide.md) | Presentation script |
+| [Changelog](CHANGELOG.md) | Release history |
+| [Contributing](CONTRIBUTING.md) | Setup and ground rules for changes |
 
 ## Related work
 
