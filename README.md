@@ -22,10 +22,6 @@
 
 A data pipeline that detects data faults, works out the probable cause, repairs what is safe to repair, and publishes only output that has passed independent checks. It runs offline on an ordinary laptop with Python and SQLite.
 
-<p align="center"><img src="docs/media/demo.gif" width="480" alt="The dashboard detects, repairs and verifies a batch with two faults, then holds a batch with a missing column"></p>
-
-<p align="center"><em>Two injected faults are repaired and verified. A batch without its amount column is held for a person.</em></p>
-
 ## Quick start
 
 Windows with Python 3.11. Internet is needed only for the first command.
