@@ -29,6 +29,32 @@ STATUS_STYLE = {
     "REJECTED": ("✕", CRITICAL), "BLOCKED": ("✕", CRITICAL), "FAILED": ("✕", CRITICAL), "INTERRUPTED": ("✕", CRITICAL),
     "PROCESSING": ("…", MUTED), "DETECTED": ("…", MUTED), "RESOLVED_MANUALLY": ("✓", GOOD),
 }
+# Tile tones: colour, and tint for the background. Good, held and failed keep the colours they have everywhere else.
+TILE_NOTE = "#574f44"
+TONES = {
+    "teal": (ACCENT_TEXT, "#e3f3f0"), "violet": ("#5f4299", "#efeaf8"), "orange": (ORANGE_TEXT, "#fcebe2"), "sand": ("#5c5346", "#f3ecdf"),
+    "good": (GOOD, "#e6f3e7"), "warning": ("#805000", "#fbf0d6"), "critical": (CRITICAL, "#fbe6e4"),
+}
+TILE_CSS = "\n".join(
+    f".tile.{name} {{background: {tint}; border-color: {colour}33; border-left-color: {colour};}} "
+    f".tile.{name} .v {{color: {colour};}} .stApp .tile.{name} .i {{background: {colour};}}" for name, (colour, tint) in TONES.items())
+# Tone and icon per label. "problem" and "held" depend on the value: green at zero, otherwise red or amber.
+TILE_STYLE = {
+    "Batches processed": ("teal", "inventory_2"), "Records ingested": ("violet", "database"), "Incidents detected": ("orange", "notifications"),
+    "Recovered incidents": ("good", "check_circle"), "Failed recoveries": ("problem", "cancel"), "Contained incidents": ("held", "pause_circle"),
+    "Automatic recovery rate": ("teal", "autorenew"), "Average recovery time": ("violet", "timer"),
+    "Missing required values": ("held", "help"), "Duplicate rows": ("violet", "content_copy"), "Invalid values": ("orange", "rule"),
+    "Unreadable rows": ("problem", "broken_image"), "Schema changes": ("teal", "schema"),
+    "Root cause": ("orange", "search"), "Severity": ("state", "priority_high"), "Evidence score": ("teal", "fact_check"),
+    "Strategy": ("violet", "build"), "Status": ("state", "flag"), "Recovery time": ("sand", "timer"),
+    "Recovery success rate": ("teal", "check_circle"), "Median recovery time": ("violet", "timer"), "Rows loaded after recovery": ("teal", "database"),
+    "Rows quarantined": ("held", "inventory_2"), "Duplicates removed": ("violet", "content_copy"),
+    "Faulty batches": ("orange", "bug_report"), "Recall": ("teal", "search"), "Precision": ("teal", "my_location"),
+    "Detection accuracy": ("teal", "fact_check"), "Exact diagnosis": ("violet", "rule"), "Automatic recovery": ("violet", "autorenew"),
+    "Mean time to recovery": ("violet", "timer"), "Wrong rows after recovery": ("problem", "verified"),
+    "Scenario": ("sand", "science"), "Records affected": ("orange", "bug_report"), "Received": ("violet", "download"),
+    "Loaded": ("teal", "database"), "Set aside": ("held", "inventory_2"), "Detection": ("sand", "search"), "Recovery": ("sand", "timer"),
+}
 CSS = f"""<style>
 .stApp {{background: {PAGE};}}
 .stApp :where(p, label, div, span, button, input, li, a, td, th):not([data-testid="stIconMaterial"]) {{font-family: {BODY};}}
@@ -52,13 +78,15 @@ h2, h3 {{font-size: 1.12rem !important; font-weight: 600 !important;}}
   background: {CARD}; border-color: {LINE}; border-radius: 12px;}}
 .card-title {{font-size: 1.02rem; font-weight: 600; color: {INK};}}
 .card-note {{font-size: .84rem; color: {MUTED};}}
-.tiles {{display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  background: {CARD}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; margin: 2px 0 14px;}}
-.tiles.four {{grid-template-columns: repeat(auto-fit, minmax(max(150px, 24%), 1fr));}}
-.tile {{padding: 14px 18px; box-shadow: 1px 1px 0 0 {LINE};}}
-.tile .k {{color: {MUTED}; font-size: .86rem;}}
-.tile .v {{color: {INK}; font-size: 1.75rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;}}
-.tile .n {{color: {MUTED}; font-size: .82rem;}}
+.tiles {{display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 2px 0 12px;}}
+.tiles.four {{grid-template-columns: repeat(auto-fit, minmax(max(165px, 23%), 1fr));}}
+.tile {{position: relative; padding: 14px 16px 13px; border-radius: 12px; border: 1px solid {LINE}; border-left-width: 5px;}}
+.tile .k {{color: {INK}; font-size: .86rem; padding-right: 38px;}}
+.tile .v {{font-size: 1.75rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;}}
+.tile .n {{color: {TILE_NOTE}; font-size: .82rem;}}
+.stApp .tile .i {{position: absolute; top: 11px; right: 12px; width: 32px; height: 32px; border-radius: 9px; color: #fff; font-size: 19px;
+  line-height: 32px; text-align: center; overflow: hidden; font-family: "Material Symbols Rounded" !important; font-feature-settings: "liga"; user-select: none;}}
+{TILE_CSS}
 .banner {{display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 12px;}}
 .pill {{border-radius: 999px; padding: 3px 14px; font-weight: 600; font-size: .92rem; color: {CARD};}}
 .banner .t {{color: {INK};}}
@@ -107,11 +135,25 @@ def card(title: str, note: str = "") -> Iterator[None]:
         yield
 
 
+def _tone(tone: str, value: str) -> str:
+    if value == "–":
+        return "sand"
+    if tone in ("problem", "held"):
+        return "good" if value == "0" else {"problem": "critical", "held": "warning"}[tone]
+    if tone == "state":
+        colour = {"Critical": "critical", "High": "orange", "Medium": "warning", "Recovered": "good", "Resolved manually": "good",
+                  "Contained": "warning", "Failed": "critical"}
+        return colour.get(value, "sand")
+    return tone
+
+
 def tiles(items: list[tuple[str, str, str]]) -> None:
     """Render (label, value, note) tiles that wrap to the window width."""
-    cells = "".join(
-        f'<div class="tile"><div class="k">{html.escape(k)}</div><div class="v">{html.escape(v)}</div>'
-        f'<div class="n">{html.escape(n)}</div></div>' for k, v, n in items)
+    cells = ""
+    for label, value, note in items:
+        tone, icon = TILE_STYLE.get(label, ("sand", "info"))
+        cells += (f'<div class="tile {_tone(tone, value)}"><span class="i" aria-hidden="true">{icon}</span><div class="k">{html.escape(label)}</div>'
+                  f'<div class="v">{html.escape(value)}</div><div class="n">{html.escape(note)}</div></div>')
     layout = "tiles four" if len(items) > 6 else "tiles"
     st.markdown(f'<div class="{layout}">{cells}</div>', unsafe_allow_html=True)
 

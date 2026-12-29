@@ -144,3 +144,23 @@ def test_table_formats_values(monkeypatch):
 def test_long_table_says_that_it_is_cut(monkeypatch):
     out = rendered_table(monkeypatch, pd.DataFrame({"Rows": range(250)}))
     assert out[0].count("<tr>") == 201 and out[1] == "Showing 200 of 250 rows."
+
+
+@pytest.mark.parametrize("label, value, tone", [
+    ("Failed recoveries", "0", "good"), ("Failed recoveries", "2", "critical"), ("Contained incidents", "3", "warning"),
+    ("Severity", "Critical", "critical"), ("Status", "Recovered", "good"), ("Average recovery time", "–", "sand")])
+def test_tile_colour_follows_the_value(label, value, tone):
+    from selfheal.dashboard import ui
+
+    assert ui._tone(ui.TILE_STYLE[label][0], value) == tone
+
+
+def test_every_tile_has_its_own_style():
+    import re
+    from pathlib import Path
+
+    from selfheal.dashboard import pages, ui
+
+    blocks = re.findall(r"ui\.tiles\(\[(.*?)\n    \]\)", Path(pages.__file__).read_text(encoding="utf-8"), re.S)
+    labels = {label for block in blocks for label in re.findall(r'(?:^|[ (])\("([A-Z][^"]*)", ', block)}
+    assert len(blocks) == 6 and labels == set(ui.TILE_STYLE)

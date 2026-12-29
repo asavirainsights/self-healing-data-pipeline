@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Added the MIT licence.
-- Dashboard: styled tables with status labels, small bars and aligned numbers, and separate fonts for headings, text and codes.
+- Dashboard: coloured number cards with icons, styled tables with status labels, small bars and aligned numbers, and separate fonts for headings, text and codes.
 
 ## 1.0.0
 
