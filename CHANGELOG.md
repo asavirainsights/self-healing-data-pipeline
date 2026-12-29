@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the MIT licence.
+
 ## 1.0.0
 
 First public release.

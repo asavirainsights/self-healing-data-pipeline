@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/storage-SQLite-0f80cc" alt="SQLite">
   <img src="https://img.shields.io/badge/dashboard-Streamlit-ff4b4b" alt="Streamlit">
   <a href="https://github.com/asavirainsights/self-healing-data-pipeline/releases"><img src="https://img.shields.io/github/v/release/asavirainsights/self-healing-data-pipeline" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2e7d32" alt="MIT licence"></a>
 </p>
 
 <p align="center">
@@ -267,6 +268,10 @@ GitHub Actions runs the suite and the end-to-end demo on Windows for every push.
 | [Demo guide](docs/demo_guide.md) | Presentation script |
 | [Changelog](CHANGELOG.md) | Release history |
 | [Contributing](CONTRIBUTING.md) | Setup and ground rules for changes |
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Related work
 
